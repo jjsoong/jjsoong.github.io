@@ -6,17 +6,58 @@
         <link rel="stylesheet" href="../css/blog.css"/>
     </head>
     <body>
-        So, in class, we learned about Markov processes, in which the distribution for time \(t\) is
-        independent of the distributions of times \(1\) to \(t-2\) conditioned on the distribution
-        of \(t-1\).
+        So, in class, we learned about <strong>Markov processes</strong>, in which the distribution
+        for time \(t\) is independent of the distributions of times \(1\) to \(t-2\) conditioned on
+        the distribution of \(t-1\).
+
         In other words, the distribution at time t is depends only on the distribution
         at time \(t-1\).
-        Following this, we also learned about finite-state Markov chains, which work in discrete
-        time and with a finite number of states &mdash; realisations of a distribution.
-        As there are a finite number of states, each distribution can be evaluated as 
-        <br/>
-        <div class="equation">\(P_{X(t+1)} = Π_{t+1|t} * P_{X(t)}\)</div>
-        <br/>
 
+        Following this, we also learned about <strong>finite-state Markov chains</strong>.
+
+        These are discrete-time (\(t\in\mathbb{Z}^+\)) Markov processes with a finite number of
+        states (resulting values of \(X(t)\)) for each distribution, for all \(t\).
+
+        Having finite number \(k \gt 0\) states, the conditioned distribution
+        \(P_{X(t+1)|X(t)}\) can be represented by a \(k \times k\) transition matrix \(Π_{t+1|t}\).
+
+        Thus, any distribution in a finite-state Markov chain can be evaluated as
+
+        <div class="equation">\(P_{X(t+1)} = Π_{t+1|t} * P_{X(t)}\)</div>
+        
+        These finite-state Markov chains can be <strong>homogenous</strong>, in which case the
+        process has a single transition matrix \(Π\) for all time \(t\) (i.e., transition
+        probabilities are independent of time).
+
+        The properties of homogenous finite-state Markov chains make them useful for modeling
+        real-world processes in various fields.
+        
+        To completely specify these models, you would need an initial distribution and the
+        transition matrix.
+
+        The transition matrix is often constructed using known information, such as historic data.
+
+        But what happens if this data is not available?
+
+        Suppose we instead had some other set of data, from which we can draw a probablistic
+        relationship between it and our target historic data.
+
+        We could then use this other set of data to make inferences on our target historic data.
+
+        <!-- Example if you can -->
+
+        <h2>Hidden Markov Model</h2>
+
+        Hidden Markov Models (HMM) builds off of homogenous finite-state Markov chains by introduing
+        the idea of separate observable events that are dependent on the hidden events of interest.
+        
+        That is, an observable process is introduced with a separate event space and is dependent
+        on the Markov chain.
+        
+        In particular, HMMs assume that each observation \(o_t\) (at time \(t\)) depends solely on
+        the state at the same time, \(q_t\). Or more formally,
+        <br/>
+        Let \(O = (o_1,o_2,...o_T)\) be a sequence of \(T\) observations. Then,
+        <div class="equation">\(P(o_t|o_1,...,o_T,q_1,...,q_T) = P(o_t|q_t)\)</div>
     </body>
 </html>
