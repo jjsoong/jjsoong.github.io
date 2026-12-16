@@ -57,15 +57,15 @@
         introducing the idea of separate observable events that are dependent on the hidden events
         of interest.
         
-        That is, an observable process is introduced with a separate event space and is dependent
-        on the Markov chain.
+        That is, an observable process \(\{Y(t):t\in\mathbb{Z}^+\}\) is introduced with a separate
+        event space and is dependent on the Markov chain \(\{X(t):t\in\mathbb{Z}^+\}\).
         
-        In particular, HMMs assume that each observation \(o_t\) (at time \(t\)) depends solely on
-        the state at the same time, \(q_t\). Or more formally,
-        <br/>
-        Let \(q_t\) be hidden state at time \(t\). 
-        Let \(O = (o_1,o_2,...,o_T)\) be a sequence of \(T\) observations. Then,
-        <div class="equation">\(P(o_t|o_1,...,o_T,q_1,...,q_T) = P(o_t|q_t)\)</div>
+        In particular, HMMs assume that each observation at time \(t\), \(Y(t)\), depends solely on
+        the state at the same time, \(x_t\). Or more formally,
+
+        <div class="equation">
+            \(\mathrm{Pr}[Y(t) = y_t|Y(1)=y_1,...,Y(T)=y_T,X(1)=x_1,...,X(T)=x_T] = \mathrm{Pr}[Y(t)=y_t|X(t)=x_t]\)
+        </div>
 
         Thus, to specify an HMM, we also require the probabilities that a state \(i\) will result in
         observation outcome \(v\), for all states and observation outcomes, known as the emission
@@ -84,8 +84,8 @@
                 state.
             </li>
             <li>
-                Emission probabilities \(B\), with \(b_i(v_k)\) denoting the probability that state
-                \(i\) results in an observation outcome of \(v_k\).
+                Emission probabilities \(B\), with \(b_i(v)\) denoting the probability that state
+                \(i\) results in an observation outcome of \(v\).
             </li>
         </ul>
         Altogether, we denote the specified HMM as \(\lambda = (A, B, \pi)\).
@@ -97,7 +97,7 @@
         find the emission probabilities on top of the transition matrix. More formally,
         
         <div class="equation">
-            Given a seqeunce of observations \(O = (o_1,o_2,...,o_T)\) (and the set of all
+            Given a seqeunce of \(T\) observation outcomes \(y_1,y_2,...,y_T\) (and the set of all
             \(N\) states), determine the transition matrix \(A\) and emission probabilities \(B\)
             of the underlying HMM.
         </div>
@@ -120,7 +120,117 @@
 
         <h2>Forward Algorithm</h2>
 
-        Suppose...
+        Suppose we wanted to find the probability that a sequence of \(T \gt 0\) observations
+        \(y_1,y_2,...,y_T\) will occur, for some HMM \(\lambda = (A, B, \pi)\).
+
+        We do not have the unconditioned probability of some observation occurring, but we do have
+        the probability that an observation outcome \(y_t\) will occur for the same-time state
+        \(x_t\), from \(B\). That is,
+
+        <div class="equation">\(\mathrm{Pr}[Y(t)=y_t|X(t)=x_t] = b_{x_t}(y_t)\)</div>
+
+        Then, to expand this and get the probability of the entire observation outcome sequence
+        occurring, given a corresponding sequence of states, we take the product from \(t=1\) to
+        \(T\).
+
+        <div class="equation">
+            \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T|X(1)=x_1,...,X(T)=x_T] = \prod_{t=1}^{T} b_{x_t}(y_t)\)
+        </div>
+
+        Of course, now we must determine the probability that said sequence of states will occur.
+        We can find this as
+        
+        <div class="equation">
+            \(\mathrm{Pr}[X(1)=x_1,...,X(T)=x_T] = \mathrm{Pr}[X(1)=x_1] \times \prod_{t=1}^{T-1} a_{x_t x_{t+1}}\)
+        </div>
+
+        By the law of conditional probability, we can then determine the probability that the
+        sequence of observation outcomes and the sequence of states will both occur.
+
+        <div class="equation">
+            \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T,X(1)=x_1,...,X(T)=x_T] = \mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T|X(1)=x_1,...,X(T)=x_T] \times \mathrm{Pr}[X(1)=x_1,...,X(T)=x_T]\)
+        </div>
+
+        To finally determine the probability of just the sequence of observation outcomes occurring,
+        we must sum together the probabilities of the sequence of observation outcomes occurring
+        with every possible sequence of states.
+
+        <div class="equation">
+            \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{X}\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T,X(1)=x_1,...,X(T)=x_T]\)
+        </div>
+
+        For a Markov chain of \(N\) states and observation sequence of length \(T\), there would be
+        \(N^T\) possible sequences of states.
+
+        Performing this direct calculation for large values of \(N\) and \(T\) would take very long. 
+        
+        Consider, however, that there is overlap between these possible sequences of states.
+        
+        For example, consider a state space of {A, B, C} and a sequence length of 3.
+
+        The sequences (A, B, A), (A, B, B), and (A, B, C) all start with the subsequence of (A, B).
+
+        In the direct calculation, we would calculate the probability of subsequence (A, B)
+        occurring for each full sequence.
+
+        If we could save the result of the subsequence probability calculation, we could avoid
+        having to recalculate it for each full sequence.
+        <br/><br/>
+        This brings us to the <strong>forward algorithm</strong>.
+        
+        It is a dynamic programming algorithm, meaning it keeps track of calculated values in some
+        memory structure for reuse without having to recalculate the values.
+
+        Consider then, using this memory structure to avoid recalculating state subsequences.
+
+        The probability that the state at time \(t\) will be state \(i\) is the summation of
+        probabilities of subsequences leading up to time \(t-1\), transitioning to state \(i\) at
+        time \(t\).
+
+        Thus, it is clear this memory structure should hold the probability of each state outcome
+        being the state at each point in time, or something to that effect.
+
+        Now then, consider that we can take this one more step further.
+
+        Since we are calculating the probability of the state at some time \(t\), we could then
+        translate this to a probability of observing outcome \(y_t\) of the sequence.
+
+        Meaning instead of storing probabilities of each state outcome being the state at each point
+        in time, we store the probability of observing outcome \(y_t\) at time \(t\) for each
+        possible state outcome.
+
+        Altogether, we get,
+        <br/>
+        (as a quick aside, for ease of discussion, consider the states as enumerated, from values
+        \(1\) to \(N\); these states would more formally be \(x_i\), but I'm short on time writing
+        this)
+
+        <div class="equation">\(\alpha_t(j) = b_j(y_t) \sum_{i=1}^N \alpha_{t-1}(i) a_{ij}\)</div>
+
+        As one works through the algorithm, each value of \(\alpha_t(i)\) would be stored in some
+        memory structure, ensuring that accessing \(\alpha_{t-1}(i)\) for all states \(i\) for use
+        in calculation would be quick (i.e., O(1) time).
+
+        To initialise the memory structure and algorithm,
+        
+        <div class="equation">\(\alpha_1(i) = b_i(y_1)\pi_i\), for \(1 \leq i \leq N\)</div>
+        
+        To find our actual goal, that is, the probability of observing a certain outcome sequence
+        given a HMM, we simply return
+        
+        <div class="equation">\(\sum_{i=1}^N \alpha_T(i)\)</div>
+
+        This algorithm runs in O(N<sup>2</sup>T) time, as the recursive steps of calculating
+        \(\alpha_t(j)\) are done for each point in time (T) and state outcome (N), and each requires
+        use of the all result from the previous point in time (N).
+
+        <h2>Backward Algorithm</h2>
+
+        The <strong>backward algorithm</strong> functions similarly to the forward algorithm, just
+        in the opposite direction.
+
+        Instead of recursively building up probabilities of observation outcomes at each point in
+        time for each state outcome, the backward algorithm
 
         <h1>References</h1>
         <ol>
