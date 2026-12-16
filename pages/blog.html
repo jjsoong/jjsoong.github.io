@@ -6,6 +6,7 @@
         <link rel="stylesheet" href="../css/blog.css"/>
     </head>
     <body>
+        <h1>Introduction</h1>
         So, in class, we learned about <strong>Markov processes</strong>, in which the distribution
         for time \(t\) is independent of the distributions of times \(1\) to \(t-2\) conditioned on
         the distribution of \(t-1\).
@@ -37,19 +38,22 @@
 
         The transition matrix is often constructed using known information, such as historic data.
 
-        But what happens if this data is not available?
+        But what happens if this data is not available? What if this data on the states were
+        "hidden"?
 
         Suppose we instead had some other set of data, from which we can draw a probablistic
-        relationship between it and our target historic data.
+        relationship between it and our desired hidden state data.
 
-        We could then use this other set of data to make inferences on our target historic data.
+        We could then use this other set of data to make inferences on our desired hidden state
+        data.
 
         <!-- Example if you can -->
 
-        <h2>Hidden Markov Model</h2>
+        <h1>Hidden Markov Model</h1>
 
-        Hidden Markov Models (HMM) builds off of homogenous finite-state Markov chains by introduing
-        the idea of separate observable events that are dependent on the hidden events of interest.
+        Hidden Markov Models (HMM) builds off of homogenous finite-state Markov chains by
+        introducing the idea of separate observable events that are dependent on the hidden events
+        of interest.
         
         That is, an observable process is introduced with a separate event space and is dependent
         on the Markov chain.
@@ -57,7 +61,43 @@
         In particular, HMMs assume that each observation \(o_t\) (at time \(t\)) depends solely on
         the state at the same time, \(q_t\). Or more formally,
         <br/>
-        Let \(O = (o_1,o_2,...o_T)\) be a sequence of \(T\) observations. Then,
+        Let \(q_t\) be hidden state at time \(t\). 
+        Let \(O = (o_1,o_2,...,o_T)\) be a sequence of \(T\) observations. Then,
         <div class="equation">\(P(o_t|o_1,...,o_T,q_1,...,q_T) = P(o_t|q_t)\)</div>
+
+        Thus, to specify an HMM, we also require the probabilities that a state \(i\) will result in
+        observation outcome \(v\), for all states and observation outcomes, known as the emission
+        probabilities, on top of the transition matrix and the initial probability distribution.
+
+        That is, more formally, to specify an HMM, we need
+        <ul>
+            <li>
+                Transition matrix \(A\) (which was denoted as \(Π\) in our course), with
+                \(a_{ij}\) representing the probability that state \(i\) will transition to state
+                \(j\).
+            </li>
+            <li>
+                Initial probability distribution \(\pi\) (which was denoted as \(μ_1\) in our
+                course), with \(\pi_i\) as the probability that state \(i\) will be the initial
+                state.
+            </li>
+            <li>
+                Emission probabilities \(B\), with \(b_i(v_k)\) denoting the probability that state
+                \(i\) results in an observation outcome of \(v_k\).
+            </li>
+        </ul>
+        Altogether, we denote the specified HMM as \(\lambda = (A, B, \pi)\).
+        
+        <h1>Learning Problem</h1>
+        
+
+        <h1>References</h1>
+        <ul>
+            <a href="https://web.stanford.edu/~jurafsky/slp3/A.pdf">https://web.stanford.edu/~jurafsky/slp3/A.pdf</a>
+            <br/>
+            <a href="https://en.wikipedia.org/wiki/Hidden_Markov_model">https://en.wikipedia.org/wiki/Hidden_Markov_model</a>
+            <br/>
+            <a href="https://en.wikipedia.org/wiki/Baum%E2%80%93Welch_algorithm">https://en.wikipedia.org/wiki/Baum%E2%80%93Welch_algorithm</a>
+        </ul>
     </body>
 </html>
