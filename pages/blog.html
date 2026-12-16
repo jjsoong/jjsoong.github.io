@@ -6,7 +6,7 @@
         <link rel="stylesheet" href="../css/blog.css"/>
     </head>
     <body>
-        <h1>Introduction</h1>
+        <h1 id="introduction">Introduction</h1>
         So, in class, we learned about <strong>Markov processes</strong>, in which the distribution
         for time \(t\) is independent of the distributions of times \(1\) to \(t-2\) conditioned on
         the distribution of \(t-1\).
@@ -38,14 +38,16 @@
 
         The transition matrix is often constructed using known information, such as historic data.
 
-        But what happens if this data is not available? What if this data on the states were
-        "hidden"?
+        But what happens if this data is not available? What if data on the states was "hidden"?
 
-        Suppose we instead had some other set of data, from which we can draw a probablistic
-        relationship between it and our desired hidden state data.
+        Suppose we instead had some other set of data related to our desired hidden state data, such
+        that the an outcome from this other data was dependent on the hidden state.
+        
+        We could then draw a probablistic relationship between the other data and our desired hidden
+        state data.
 
-        We could then use this other set of data to make inferences on our desired hidden state
-        data.
+        Perhaps it would then be possible to use this other set of data to make inferences on our
+        desired hidden state data.
 
         <!-- Example if you can -->
 
@@ -89,15 +91,44 @@
         Altogether, we denote the specified HMM as \(\lambda = (A, B, \pi)\).
         
         <h1>Learning Problem</h1>
+
+        The Learning problem essentially encompasses the goals described in the
+        <a href="#introduction"><i>Introduction</i></a>, except since an HMM is being used, we must
+        find the emission probabilities on top of the transition matrix. More formally,
         
+        <div class="equation">
+            Given a seqeunce of observations \(O = (o_1,o_2,...,o_T)\) (and the set of all
+            \(N\) states), determine the transition matrix \(A\) and emission probabilities \(B\)
+            of the underlying HMM.
+        </div>
+        
+        However, as of writing, there is no known solution to find the exact solutions for \(A\) and
+        \(B\) with such limited information [1].
+        
+        Instead, we use approximation algorithms to determine an estimate of \(A\) and \(B\).
+
+        One such algorithm is the Baum-Welch algorithm, noted as a special case of the
+        Expectation-Maximisation algorithm.
+        
+        The algorithm takes initial estimates of \(A\) and \(B\) and uses the forward-backward
+        algorithm, a dynamic programming algorithm, to iteratively improve on the estimates until
+        the estimates converge on some value.
+
+        Thus, in order to explain the Baum-Welch algorithm, we must first discuss the
+        forward-backward algorithm, or rather, its two components: the forward algorithm and the
+        backward algorithm.
+
+        <h2>Forward Algorithm</h2>
+
+        Suppose...
 
         <h1>References</h1>
-        <ul>
-            <a href="https://web.stanford.edu/~jurafsky/slp3/A.pdf">https://web.stanford.edu/~jurafsky/slp3/A.pdf</a>
-            <br/>
+        <ol>
             <a href="https://en.wikipedia.org/wiki/Hidden_Markov_model">https://en.wikipedia.org/wiki/Hidden_Markov_model</a>
             <br/>
             <a href="https://en.wikipedia.org/wiki/Baum%E2%80%93Welch_algorithm">https://en.wikipedia.org/wiki/Baum%E2%80%93Welch_algorithm</a>
-        </ul>
+            <br/>
+            <a href="https://web.stanford.edu/~jurafsky/slp3/A.pdf">https://web.stanford.edu/~jurafsky/slp3/A.pdf</a>
+        </ol>
     </body>
 </html>
