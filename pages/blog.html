@@ -183,29 +183,45 @@
 
         Consider then, using this memory structure to avoid recalculating state subsequences.
 
-        The probability that the state at time \(t\) will be state \(i\) is the summation of
-        probabilities of subsequences leading up to time \(t-1\), transitioning to state \(i\) at
-        time \(t\).
+        The probability that the state at time \(t\) will be state outcome \(j\) is the summation of
+        probabilities of subsequences leading up to time \(t-1\), transitioning to state outcome
+        \(j\) at time \(t\).
+        <br/>
+        (as a quick aside, for ease of discussion, consider the state outcomes as enumerated, from
+        values \(1\) to \(N\); these state outcomes would more formally be \(x_i\), but I'm short on
+        time writing this)
 
-        Thus, it is clear this memory structure should hold the probability of each state outcome
-        being the state at each point in time, or something to that effect.
+        <div class="equation">
+            \(\mathrm{Pr}[X(t)=j] = \sum_{i=1}^N \mathrm{Pr}[X(t-1)=i] a_{ij}\)
+        </div>
 
-        Now then, consider that we can take this one more step further.
+        Thus, we can use the memory structure to store the probabilities of each state outcome being
+        the state at time \(t\), i.e., \(\mathrm{Pr}[X(t)=j]\), allowing us to calculate the
+        probabilities for each state outcome in the next time step \(t+1\) without recalculating
+        the probabilities for each subsequence.
 
-        Since we are calculating the probability of the state at some time \(t\), we could then
-        translate this to a probability of observing outcome \(y_t\) of the sequence.
+        Now then, consider that we can take this one more step further by incorporating the
+        observations.
 
-        Meaning instead of storing probabilities of each state outcome being the state at each point
-        in time, we store the probability of observing outcome \(y_t\) at time \(t\) for each
-        possible state outcome.
+        By the law of conditional probability, we can convert this probability into the probability
+        that the state at time \(t\) will be state outcome \(j\) <strong>and</strong> the observed
+        event will be observation outcome \(y_t\).
+
+        <div class="equation">
+            \(\mathrm{Pr}[X(t)=j, Y(t)=y_t] = \mathrm{Pr}[Y(t)=y_t|X(t)=j]\mathrm{Pr}[X(t)=j]\)
+        </div>
+
+        Doing so for each step of the algorithm incorporates observing outcome \(y_t\) into each
+        step \(t\). This probability is known as the <strong>forward probability</strong>, denoted
+        by \(\alpha_t(i)\) for time \(t\) and state outcome \(i\).
 
         Altogether, we get,
-        <br/>
-        (as a quick aside, for ease of discussion, consider the states as enumerated, from values
-        \(1\) to \(N\); these states would more formally be \(x_i\), but I'm short on time writing
-        this)
 
-        <div class="equation">\(\alpha_t(j) = b_j(y_t) \sum_{i=1}^N \alpha_{t-1}(i) a_{ij}\)</div>
+        <div class="equation">
+            \(\alpha_t(j) = \mathrm{Pr}[Y(1)=y_1,...,Y(t)=y_t,X(t)=j]\)
+            <br/>
+            \(\alpha_t(j) = b_j(y_t) \sum_{i=1}^N \alpha_{t-1}(i) a_{ij}\)
+        </div>
 
         As one works through the algorithm, each value of \(\alpha_t(i)\) would be stored in some
         memory structure, ensuring that accessing \(\alpha_{t-1}(i)\) for all states \(i\) for use
@@ -230,7 +246,7 @@
         in the opposite direction.
 
         Instead of recursively building up probabilities of observation outcomes at each point in
-        time for each state outcome, the backward algorithm
+        time for each state outcome, the backward algorithm 
 
         <h1>References</h1>
         <ol>
