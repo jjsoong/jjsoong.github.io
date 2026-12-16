@@ -6,7 +6,9 @@
         <link rel="stylesheet" href="../css/blog.css"/>
     </head>
     <body>
-        <h1 id="introduction">Introduction</h1>
+        <h1 id="introduction" class="equation">
+            Exploring Hidden Markov Models and the Learning Problem
+        </h1>
         So, in class, we learned about <strong>Markov processes</strong>, in which the distribution
         for time \(t\) is independent of the distributions of times \(1\) to \(t-2\) conditioned on
         the distribution of \(t-1\).
@@ -94,7 +96,7 @@
 
         The Learning problem essentially encompasses the goals described in the
         <a href="#introduction"><i>Introduction</i></a>, except since an HMM is being used, we must
-        find the emission probabilities on top of the transition matrix. More formally,
+        find the emission probabilities alongside the transition matrix. More formally,
         
         <div class="equation">
             Given a seqeunce of \(T\) observation outcomes \(y_1,y_2,...,y_T\) (and the set of all
@@ -229,7 +231,7 @@
         <div class="equation">
             \(\alpha_t(j) = \mathrm{Pr}[Y(1)=y_1,...,Y(t)=y_t,X(t)=j]\)
             <br/>
-            \(\alpha_t(j) = b_j(y_t) \sum_{i=1}^N \alpha_{t-1}(i) a_{ij}\)
+            \(\alpha_t(j) = b_j(y_t) \sum_{i=1}^N \alpha_{t-1}(i) a_{ij}\) for \(1 \leq j \leq N, 1 \lt t \leq T\)
         </div>
 
         As one works through the algorithm, each value of \(\alpha_t(i)\) would be stored in some
@@ -240,10 +242,10 @@
         
         <div class="equation">\(\alpha_1(i) = b_i(y_1)\pi_i\), for \(1 \leq i \leq N\)</div>
         
-        To find our actual goal, that is, the probability of observing a certain outcome sequence
-        given a HMM, we simply return
+        To find our actual goal (termination of the algorithm), that is, the probability of
+        observing a certain outcome sequence given a HMM, we simply return
         
-        <div class="equation">\(\sum_{i=1}^N \alpha_T(i)\)</div>
+        <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{i=1}^N \alpha_T(i)\)</div>
 
         This algorithm runs in O(N<sup>2</sup>T) time, as the recursive steps of calculating
         \(\alpha_t(j)\) are done for each point in time (T) and state outcome (N), and each requires
@@ -252,9 +254,51 @@
         <h2>Backward Algorithm</h2>
 
         The <strong>backward algorithm</strong> functions similarly to the forward algorithm, just
-        in the opposite direction.
+        in the opposite direction with respect to time (i.e, from \(t = T\) to \(1\).).
 
+        Its end result is the same as the forward algorithm: the probability that a sequence of
+        \(T \gt 0\) observations \(y_1,y_2,...,y_T\) will occur, for some HMM
+        \(\lambda = (A, B, \pi)\).
+
+        To compute this in the opposite direction, we introduce
+        <strong>backward probability</strong>, denoted by \(\beta_t(i)\). It is the probability
+        of seeing observation sequence \(y_{t+1},y_{t+2},...,y_T\) in the future, given the state
+        at time \(t\) is state outcome \(i\).
+
+        <div class="equation">
+            \(\beta_t(i) = \mathrm{Pr}[Y(t+1)=y_{t+1},...,Y(T)=y_T|X(t)=i]\)
+            <br/>
+            \(\beta_t(i) = \sum_{j=1}^N \beta_{t+1}(j) a_{ij} b_j(y_{t+1})\) for \(1 \leq i \leq N, 1 \lt t \lt T\)
+        </div>
+
+        It contrasts the forward probability, measuring the probability of "future" observations
+        from time \(t\), instead of observations of present and past time \(t\).
         
+        Thus, by recurring all the way to time \(t=1\) and then summing the probabilities for all
+        state outcomes, we get the probability of the entire observation sequence occurring given
+        any state sequence.
+
+        To initialise the algorithm,
+        
+        <div class="equation">\(\beta_T(i) = 1\) for \(1 \leq i \leq N\)</div>
+
+        The algorithm, as mentioned before, (terminates and) returns the sum of the backward
+        probabilities at time \(t=1\), which corresponds to the probability of the entire
+        observation sequence occurring.
+
+        <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{j=1}^N \beta_1(j) \pi_j b_1(y_1)\)</div>
+
+        The value of the backward algorithm, for our purposes in understanding the Baum-Welch
+        algorithm lies more in the backward probability at intermediate points in time.
+
+        We will see this in play in the next section.
+
+        <h2>Baum-Welch Algorithm</h2>
+
+        Now that we understand the forward and backward algorithms, we can finally discuss a
+        solution to the learning problem, the Baum-Welch Algorithm.
+
+        Recall that our goal is to 
 
         <h1>References</h1>
         <ol>
