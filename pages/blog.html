@@ -195,10 +195,14 @@
             \(\mathrm{Pr}[X(t)=j] = \sum_{i=1}^N \mathrm{Pr}[X(t-1)=i] a_{ij}\)
         </div>
 
-        Thus, we can use the memory structure to store the probabilities of each state outcome being
-        the state at time \(t\), i.e., \(\mathrm{Pr}[X(t)=j]\), allowing us to calculate the
+        Note that by summing the probabilities of subsequences leading up to time \(t-1\), we
+        incorporate all possible subsequences of states within each newly calculated probability.
+
+        Thus, we are accounting for every possible sequence of states.
+
+        Then, by using the memory structure to store each probability, we can calculate the
         probabilities for each state outcome in the next time step \(t+1\) without recalculating
-        the probabilities for each subsequence.
+        the probabilities of the previous time step \(t\).
 
         Now then, consider that we can take this one more step further by incorporating the
         observations.
@@ -212,8 +216,13 @@
         </div>
 
         Doing so for each step of the algorithm incorporates observing outcome \(y_t\) into each
-        step \(t\). This probability is known as the <strong>forward probability</strong>, denoted
-        by \(\alpha_t(i)\) for time \(t\) and state outcome \(i\).
+        step onwawrds from \(t\).
+        
+        This probability is known as the <strong>forward probability</strong>, denoted by
+        \(\alpha_t(i)\) for time \(t\) and state outcome \(i\).
+
+        In other words, it is the probability of state outcome \(i\) being the \(t\)-th state having
+        observed outcome sequence \(y_1,y_2,...,y_t\).
 
         Altogether, we get,
 
@@ -245,8 +254,7 @@
         The <strong>backward algorithm</strong> functions similarly to the forward algorithm, just
         in the opposite direction.
 
-        Instead of recursively building up probabilities of observation outcomes at each point in
-        time for each state outcome, the backward algorithm 
+        
 
         <h1>References</h1>
         <ol>
