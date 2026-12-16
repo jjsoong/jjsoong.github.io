@@ -298,7 +298,134 @@
         Now that we understand the forward and backward algorithms, we can finally discuss a
         solution to the learning problem, the Baum-Welch Algorithm.
 
-        Recall that our goal is to 
+        Recall that our goal is determine the HMM from a given observation (outcome) sequence and
+        set of state outcomes.
+        
+        We aim to do so by iteratively improve on initial estimates of the transition matrix \(A\)
+        and the emission probabilities \(B\).
+
+        First, let's examine the transition matrix \(A\).
+
+        Each entry \(a_{ij}\) of \(A\) is the probability of state \(i\) transitioning to state
+        \(j\).
+
+        Equivalently, \(a_{ij}\) could also be interpreted as a ratio between transitions from \(i\)
+        to \(j\) and transitions from \(i\) to any state.
+
+        We can use this interpretation to make an approximation \(\hat{a}_{ij}\), based on
+        \(a_{ij}\) and the observation sequence.
+        
+        More specifically, by calculating the expected number of transitions for each case,
+        conditioned on the observation sequence, we can determine a better approximation.
+
+        <div class="equation">
+            \(
+                \hat{a}_{ij} =
+                \dfrac
+                    {\mathbb{E}(\text{\# of transitions from } i \text{ to } j|Y(1)=y_1,...,Y(T)=y_T)}
+                    {\mathbb{E}(\text{\# of transitions from } i|Y(1)=y_1,...,Y(T)=y_T)}
+            \)
+        </div>
+
+        Let \(\xi_t(i,j)\) be the probability of transitioning from state \(i\) at time \(t\) to
+        state \(j\) at time \(t+1\), given the observation sequence.
+        
+        The summation of \(xi_t(i,j)\) over all points in time will yield the expected number of
+        transitions \(i\) to \(j\) (given the observation sequence) we are after.
+
+        In addition, taking the summation of \(xi_t(i,j)\) over all points in time <em>and</em>
+        over all states \(j\) will yield the expected number of transitions from \(i\) to any state.
+
+        <div class="equation">
+            \(\xi_t(i,j) = \mathrm{Pr}[X(t)=i, X(t+1)=j|Y(1)=y_1,...,Y(T)=y_T]\)
+        </div>
+
+        Notably, with the law of conditional probability, we can express \(\xi_t(i,j)\) as
+
+        <div class="equation">
+            \(
+                \xi_t(i,j) = 
+                \dfrac{\mathrm{Pr}[X(t)=i, X(t+1)=j, Y(1)=y_1,...,Y(T)=y_T]}{\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]}
+            \)
+        </div>
+
+        Next let's digest each probability in the fraction separately.
+
+        For the numerator, we are looking for the probability of transition from state \(i\) to
+        \(j\), at time \(t\) to \(t+1\), <em>and</em> the observation sequence occurring.
+
+        To account for the observation sequence occurring beyond time \(t\), we pull in the
+        forward and backward probabilities.
+
+        <div class="equation">
+            \(
+                \mathrm{Pr}[X(t)=i, X(t+1)=j, Y(1)=y_1,...,Y(T)=y_T] =
+                \alpha_t(i) a_{ij} b_{j}(y_{t+1}) \beta_{t+1}(j)
+            \)
+        </div>
+
+        Breaking this down, we have
+        <ul>
+            <li>
+                \(\alpha_t(i)\), which is the probability of state outcome \(i\) occurring at time
+                \(t\) and the observation subsequence \(y_1,y_2,...,y_t\) having occurred.
+            </li>
+            <li>Our estimate of \(a_{ij}\) to represent the transition probability.</li>
+            <li>
+                Our estimate of \(b_{j}(y_{t+1})\) to represent the probability of state outcome
+                \(j\) (which is \(X(t+1)\)) resulting in an observation outcome of \(y_{t+1}\).
+            </li>
+            <li>
+                \(\beta_{t+1}(j)\), which is the probability that future observation subsequence
+                \((y_{t+2},...,y_T)\) will occur, given state outcome \(j\).
+            </li>
+        </ul>
+
+        Thus, altogether, this expression properly determines the probability of transition at
+        the point in time and the observation sequence occurring.
+        <br/><br/>
+        As for the denominator, while we have expressions for \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]\)
+        as end results (terminations) of the forward or backward algorithms, we are distinctly
+        looking to express this in terms of time since we are later taking the summation of
+        \(\xi_t(i,j)\) over all points in time.
+
+        In other words, it would be inefficient to calculate the probability of the observation
+        sequence occurring by running an entire forward/backward algorithm, when it can be done
+        simultaneously with the numerator.
+
+        Thus, to calculate \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]\) as expressed in terms of time,
+
+        <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{k=1}^N \alpha_t(k) \beta_t(k)\)</div>
+        
+        <!-- You may see the denominator of \(\xi_t(i,j)\) written as
+        \(\sum_{k=1}^N \sum_{w=1}^N \alpha_t(k) a_{kw} b_{w}(y_{t+1}) \beta_{t+1}(w)\)
+        in some literature. However, this expression does simplify to
+        \sum_{k=1}^N \alpha_t(k) \beta_t(k).  -->
+
+        Thus, altogether, \(\xi_t(i,j)\) can be expressed as
+
+        <div class="equation">
+            \(
+                \xi_t(i,j) =
+                \dfrac
+                    {\alpha_t(i) a_{ij} b_{j}(y_{t+1}) \beta_{t+1}(j)}
+                    {\sum_{k=1}^N \alpha_t(k) \beta_t(k)}
+            \)
+        </div>
+
+        Next, we need to determine an expression for
+        \(\mathbb{E}(\text{\# of transitions from } i|Y(1)=y_1,...,Y(T)=y_T)\).
+
+        This could be reinterpreted as the expected number of times state outcome \(i\) occurs for
+        all of points of time, given the observation sequence. Any time state \(i\) occurs, it must
+        be transitioned out of, and vice versa (any time we transition out from \(i\), it must have
+        occurred).
+
+        Therefore, let \(\gamma_t(\i\)\) be the probability of state outcome \(i\) occurring at
+        time \(t\), given the observation sequence. Like \(\xi_t(i,j)\), this will later undergo a
+        summation over all points of time to yield the expected value.
+
+        Similar to \(\xi_t(i,j)\), 
 
         <h1>References</h1>
         <ol>
@@ -307,6 +434,8 @@
             <a href="https://en.wikipedia.org/wiki/Baum%E2%80%93Welch_algorithm">https://en.wikipedia.org/wiki/Baum%E2%80%93Welch_algorithm</a>
             <br/>
             <a href="https://web.stanford.edu/~jurafsky/slp3/A.pdf">https://web.stanford.edu/~jurafsky/slp3/A.pdf</a>
+            <br/>
+            <a href="https://ocw.mit.edu/courses/16-410-principles-of-autonomy-and-decision-making-fall-2010/2ebbc8cc4bc9adc3418a572a17331f63_MIT16_410F10_lec21.pdf">https://ocw.mit.edu/courses/16-410-principles-of-autonomy-and-decision-making-fall-2010/...pdf</a>
         </ol>
     </body>
 </html>
