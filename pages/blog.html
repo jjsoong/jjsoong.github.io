@@ -311,8 +311,8 @@
         Each entry \(a_{ij}\) of \(A\) is the probability of state \(i\) transitioning to state
         \(j\).
 
-        Equivalently, \(a_{ij}\) could also be interpreted as a ratio between transitions from \(i\)
-        to \(j\) and transitions from \(i\) to any state.
+        Equivalently, \(a_{ij}\) could also be interpreted as a ratio between transitions from
+        states \(i\) to \(j\) and transitions from \(i\) to any state.
 
         We can use this interpretation to make an approximation \(\hat{a}_{ij}\), based on
         \(a_{ij}\) and the observation sequence.
@@ -475,6 +475,42 @@
                     {\sum_{t=1}^{T-1} \gamma_t(i)}
             \)
         </div>
+
+        <h3>Emission Probabilities Approximation</h3>
+
+        Now, we can discuss approximating \(B\).
+
+        Each entry \(b_i(y_t)\) is the probability of observing \(y_t\) for given state \(i\).
+        
+        Thus, taking the same approach as with the transition matrix, the emission probabilities
+        could be approximated by putting it into terms of an expected value conditioned on the
+        observation sequence.
+
+        <div class="equation">
+            \(
+                \hat{b}_i(v_k) =
+                \dfrac
+                    {\mathbb{E}(\text{\# of times in state } i \text{ and } Y(t)=v_k|Y(1)=y_1,...,Y(T)=y_T)}
+                    {\mathbb{E}(\text{\# of times in state } i|Y(1)=y_1,...,Y(T)=y_T)}
+            \)
+        </div>
+
+        Incidentally, we already established an expression to determine the probability of state
+        \(i\) occurring at time \(t\) given the observation sequence, that being \(\gamma_t(i)\).
+        
+        To express the numerator, an indicator function can be applied to \(\gamma_t(i)\), only
+        returning a value if the observation at time \(t\) matches \(v_k\), 0 otherwise.
+
+        <div class="equation">
+            \(
+                \hat{b}_i(v_k) =
+                \dfrac
+                    {\sum_{t=1}^T \mathbb{1}[Y(t)=v_k] \gamma_t(i)}
+                    {\sum_{t=1}^T \gamma_t(i)}
+            \)
+        </div>
+
+        <h3>Baum-Welch Structure</h3>
 
         
 
