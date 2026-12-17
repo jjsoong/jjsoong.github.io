@@ -7,7 +7,7 @@ body {
     margin: 1em 0;
 }
 
-.box {
+.outlinedbox {
     outline: 1px solid black;
     margin: 1em 0;
     padding: 0.5em;
