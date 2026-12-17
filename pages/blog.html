@@ -510,9 +510,19 @@
             \)
         </div>
 
-        <h3>Baum-Welch Structure</h3>
+        <h3>Algorithm Structure</h3>
 
-        
+        Having discussed all about the math, how does the actual Baum-Welch algorithm work?
+
+        The basic sense is repeatedly calculating \(\hat{A}\) and \(\hat{B}\), or rather their
+        entries \(\hat{a}_{ij}\) and \(\hat{b}_i{v_k}\), until all values (entries) converge on
+        values and changes to the values drop under some minimum threshold.
+
+        Of course, to calculate \(\hat{a}_{ij}\) and \(\hat{b}_i{v_k}\), each intermediate variable
+        needs to be calculated as well.
+
+        Being a dynamic programming algorithm however, once calculated, these intermediate values
+        can be stored to avoid recalculation, at the cost of storage/memory space.
 
         <h1>References</h1>
         <ol>
