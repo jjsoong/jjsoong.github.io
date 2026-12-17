@@ -120,6 +120,13 @@
         forward-backward algorithm, or rather, its two components: the forward algorithm and the
         backward algorithm.
 
+        <div class="box">
+            To simplify equations for the remainder of this page, \(Y\) as a probability function
+            argument will represent the \(T\)-length observation sequence occurring.
+            That is,
+            <div class="equation">\(\mathrm{Pr}[Y] = \mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]\)</div>
+        </div>
+
         <h2>Forward Algorithm</h2>
 
         Suppose we wanted to find the probability that a sequence of \(T \gt 0\) observations
@@ -136,7 +143,7 @@
         \(T\).
 
         <div class="equation">
-            \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T|X(1)=x_1,...,X(T)=x_T] = \prod_{t=1}^{T} b_{x_t}(y_t)\)
+            \(\mathrm{Pr}[Y|X(1)=x_1,...,X(T)=x_T] = \prod_{t=1}^{T} b_{x_t}(y_t)\)
         </div>
 
         Of course, now we must determine the probability that said sequence of states will occur.
@@ -150,7 +157,7 @@
         sequence of observation outcomes and the sequence of states will both occur.
 
         <div class="equation">
-            \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T,X(1)=x_1,...,X(T)=x_T] = \mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T|X(1)=x_1,...,X(T)=x_T] \times \mathrm{Pr}[X(1)=x_1,...,X(T)=x_T]\)
+            \(\mathrm{Pr}[Y,X(1)=x_1,...,X(T)=x_T] = \mathrm{Pr}[Y|X(1)=x_1,...,X(T)=x_T] \times \mathrm{Pr}[X(1)=x_1,...,X(T)=x_T]\)
         </div>
 
         To finally determine the probability of just the sequence of observation outcomes occurring,
@@ -158,7 +165,7 @@
         with every possible sequence of states.
 
         <div class="equation">
-            \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{X}\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T,X(1)=x_1,...,X(T)=x_T]\)
+            \(\mathrm{Pr}[Y] = \sum_{X}\mathrm{Pr}[Y,X(1)=x_1,...,X(T)=x_T]\)
         </div>
 
         For a Markov chain of \(N\) states and observation sequence of length \(T\), there would be
@@ -229,7 +236,7 @@
         Altogether, we get,
 
         <div class="equation">
-            \(\alpha_t(j) = \mathrm{Pr}[Y(1)=y_1,...,Y(t)=y_t,X(t)=j]\)
+            \(\alpha_t(j) = \mathrm{Pr}[Y,X(t)=j]\)
             <br/>
             \(\alpha_t(j) = b_j(y_t) \sum_{i=1}^N \alpha_{t-1}(i) a_{ij}\) for \(1 \leq j \leq N, 1 \lt t \leq T\)
         </div>
@@ -245,7 +252,7 @@
         To find our actual goal (termination of the algorithm), that is, the probability of
         observing a certain outcome sequence given a HMM, we simply return
         
-        <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{i=1}^N \alpha_T(i)\)</div>
+        <div class="equation">\(\mathrm{Pr}[Y] = \sum_{i=1}^N \alpha_T(i)\)</div>
 
         This algorithm runs in O(N<sup>2</sup>T) time, as the recursive steps of calculating
         \(\alpha_t(j)\) are done for each point in time (T) and state (N), and each requires
@@ -286,7 +293,7 @@
         probabilities at time \(t=1\), which corresponds to the probability of the entire
         observation sequence occurring.
 
-        <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{j=1}^N \beta_1(j) \pi_j b_1(y_1)\)</div>
+        <div class="equation">\(\mathrm{Pr}[Y] = \sum_{j=1}^N \beta_1(j) \pi_j b_1(y_1)\)</div>
 
         The value of the backward algorithm, for our purposes in understanding the Baum-Welch
         algorithm lies more in the backward probability at intermediate points in time.
@@ -324,8 +331,8 @@
             \(
                 \hat{a}_{ij} =
                 \dfrac
-                    {\mathbb{E}(\text{\# of transitions from } i \text{ to } j|Y(1)=y_1,...,Y(T)=y_T)}
-                    {\mathbb{E}(\text{\# of transitions from } i|Y(1)=y_1,...,Y(T)=y_T)}
+                    {\mathbb{E}(\text{\# of transitions from } i \text{ to } j|Y)}
+                    {\mathbb{E}(\text{\# of transitions from } i|Y)}
             \)
         </div>
 
@@ -339,7 +346,7 @@
         over all states \(j\) will yield the expected number of transitions from \(i\) to any state.
 
         <div class="equation">
-            \(\xi_t(i,j) = \mathrm{Pr}[X(t)=i, X(t+1)=j|Y(1)=y_1,...,Y(T)=y_T]\)
+            \(\xi_t(i,j) = \mathrm{Pr}[X(t)=i, X(t+1)=j|Y]\)
         </div>
 
         Notably, with the law of conditional probability, we can express \(\xi_t(i,j)\) as
@@ -347,7 +354,7 @@
         <div class="equation">
             \(
                 \xi_t(i,j) = 
-                \dfrac{\mathrm{Pr}[X(t)=i, X(t+1)=j, Y(1)=y_1,...,Y(T)=y_T]}{\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]}
+                \dfrac{\mathrm{Pr}[X(t)=i, X(t+1)=j, Y]}{\mathrm{Pr}[Y]}
             \)
         </div>
 
@@ -361,7 +368,7 @@
 
         <div class="equation">
             \(
-                \mathrm{Pr}[X(t)=i, X(t+1)=j, Y(1)=y_1,...,Y(T)=y_T] =
+                \mathrm{Pr}[X(t)=i, X(t+1)=j, Y] =
                 \alpha_t(i) a_{ij} b_{j}(y_{t+1}) \beta_{t+1}(j)
             \)
         </div>
@@ -386,7 +393,7 @@
         Thus, altogether, this expression properly determines the probability of transition at
         the point in time and the observation sequence occurring.
         <br/><br/>
-        As for the denominator, while we have expressions for \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]\)
+        As for the denominator, while we have expressions for \(\mathrm{Pr}[Y]\)
         as end results (terminations) of the forward or backward algorithms, we are distinctly
         looking to express this in terms of time since we are later taking the summation of
         \(\xi_t(i,j)\) over all points in time.
@@ -395,10 +402,10 @@
         sequence occurring by running an entire forward/backward algorithm, when it can be done
         simultaneously with the numerator.
 
-        Thus, to calculate \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]\) as expressed in terms of time,
+        Thus, to calculate \(\mathrm{Pr}[Y]\) as expressed in terms of time,
         consider the expression
 
-        <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{k=1}^N \alpha_t(k) \beta_t(k)\)</div>
+        <div class="equation">\(\mathrm{Pr}[Y] = \sum_{k=1}^N \alpha_t(k) \beta_t(k)\)</div>
         
         \(\alpha_t(i)\) is the probability that state \(i\) will occur at time \(t\), and the
         observation subsequence up to \(y_t\) will occur.
@@ -413,10 +420,23 @@
         By taking the summation over all possible states, we thus have an expression for the
         observation sequence occurring for any state.
 
-        <!-- You may see the denominator of \(\xi_t(i,j)\) written as
-        \(\sum_{k=1}^N \sum_{w=1}^N \alpha_t(k) a_{kw} b_{w}(y_{t+1}) \beta_{t+1}(w)\)
-        in some literature. However, this expression does simplify to
-        \sum_{k=1}^N \alpha_t(k) \beta_t(k).  -->
+        <div class="box">
+            You may see the denominator of \(\xi_t(i,j)\) written as
+            \(\sum_{k=1}^N \sum_{w=1}^N \alpha_t(k) a_{kw} b_{w}(y_{t+1}) \beta_{t+1}(w)\)
+            in some literature. However, this expression does simplify to
+            \(\sum_{k=1}^N \alpha_t(k) \beta_t(k)\).
+
+            <div class="equation">
+                \(
+                    \sum_{k=1}^N \sum_{w=1}^N \alpha_t(k) a_{kw} b_{w}(y_{t+1}) \beta_{t+1}(w)
+                    =
+                    \sum_{k=1}^N \alpha_t(k) \sum_{w=1}^N a_{kw} b_{w}(y_{t+1}) \beta_{t+1}(w)
+                    =
+                    \sum_{k=1}^N \alpha_t(k) \beta_t(k)
+                \)
+            </div>
+        </div>
+        
 
         Thus, altogether, \(\xi_t(i,j)\) can be expressed as
 
@@ -430,7 +450,7 @@
         </div>
 
         Next, we need to determine an expression for
-        \(\mathbb{E}(\text{\# of transitions from } i|Y(1)=y_1,...,Y(T)=y_T)\).
+        \(\mathbb{E}(\text{\# of transitions from } i|Y)\).
 
         This could be reinterpreted as the expected number of times state \(i\) occurs for
         all of points of time, given the observation sequence. Any time state \(i\) occurs, it must
@@ -446,10 +466,10 @@
 
         <div class="equation">
             \(
-                \gamma_t(i) = \mathrm{Pr}[X(t)=i|Y(1)=y_1,...,Y(T)=y_T] =
+                \gamma_t(i) = \mathrm{Pr}[X(t)=i|Y] =
                 \dfrac
-                    {\mathrm{Pr}[X(t)=i,Y(1)=y_1,...,Y(T)=y_T]}
-                    {\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]}
+                    {\mathrm{Pr}[X(t)=i,Y]}
+                    {\mathrm{Pr}[Y]}
             \)
         </div>
 
@@ -490,8 +510,8 @@
             \(
                 \hat{b}_i(v_k) =
                 \dfrac
-                    {\mathbb{E}(\text{\# of times in state } i \text{ and } Y(t)=v_k|Y(1)=y_1,...,Y(T)=y_T)}
-                    {\mathbb{E}(\text{\# of times in state } i|Y(1)=y_1,...,Y(T)=y_T)}
+                    {\mathbb{E}(\text{\# of times in state } i \text{ and } Y(t)=v_k|Y)}
+                    {\mathbb{E}(\text{\# of times in state } i|Y)}
             \)
         </div>
 
@@ -515,8 +535,8 @@
         Having discussed all about the math, how does the actual Baum-Welch algorithm work?
 
         The basic sense is repeatedly calculating \(\hat{A}\) and \(\hat{B}\), or rather their
-        entries \(\hat{a}_{ij}\) and \(\hat{b}_i{v_k}\), until all values (entries) converge on
-        values and changes to the values drop under some minimum threshold.
+        entries \(\hat{a}_{ij}\) and \(\hat{b}_i{v_k}\), until each entry value converges on some
+        number (i.e., changes to the values drop under some minimum threshold).
 
         Of course, to calculate \(\hat{a}_{ij}\) and \(\hat{b}_i{v_k}\), each intermediate variable
         needs to be calculated as well.
