@@ -185,13 +185,13 @@
 
         Consider then, using this memory structure to avoid recalculating state subsequences.
 
-        The probability that the state at time \(t\) will be state outcome \(j\) is the summation of
-        probabilities of subsequences leading up to time \(t-1\), transitioning to state outcome
+        The probability that the state at time \(t\) will be state \(j\) is the summation of
+        probabilities of subsequences leading up to time \(t-1\), transitioning to state
         \(j\) at time \(t\).
-        <br/>
-        (as a quick aside, for ease of discussion, consider the state outcomes as enumerated, from
-        values \(1\) to \(N\); these state outcomes would more formally be \(x_i\), but I'm short on
-        time writing this)
+        <!-- <br/> -->
+        <!-- (as a quick aside, for ease of discussion, consider the states as enumerated, from
+        values \(1\) to \(N\); these states would more formally be \(x_i\), but I'm short on
+        time writing this) -->
 
         <div class="equation">
             \(\mathrm{Pr}[X(t)=j] = \sum_{i=1}^N \mathrm{Pr}[X(t-1)=i] a_{ij}\)
@@ -203,14 +203,14 @@
         Thus, we are accounting for every possible sequence of states.
 
         Then, by using the memory structure to store each probability, we can calculate the
-        probabilities for each state outcome in the next time step \(t+1\) without recalculating
+        probabilities for each state in the next time step \(t+1\) without recalculating
         the probabilities of the previous time step \(t\).
 
         Now then, consider that we can take this one more step further by incorporating the
         observations.
 
         By the law of conditional probability, we can convert this probability into the probability
-        that the state at time \(t\) will be state outcome \(j\) <strong>and</strong> the observed
+        that the state at time \(t\) will be state \(j\) <strong>and</strong> the observed
         event will be observation outcome \(y_t\).
 
         <div class="equation">
@@ -221,9 +221,9 @@
         step onwawrds from \(t\).
         
         This probability is known as the <strong>forward probability</strong>, denoted by
-        \(\alpha_t(i)\) for time \(t\) and state outcome \(i\).
+        \(\alpha_t(i)\) for time \(t\) and state \(i\).
 
-        In other words, it is the probability of state outcome \(i\) being the \(t\)-th state having
+        In other words, it is the probability of state \(i\) being the \(t\)-th state having
         observed outcome sequence \(y_1,y_2,...,y_t\).
 
         Altogether, we get,
@@ -248,7 +248,7 @@
         <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{i=1}^N \alpha_T(i)\)</div>
 
         This algorithm runs in O(N<sup>2</sup>T) time, as the recursive steps of calculating
-        \(\alpha_t(j)\) are done for each point in time (T) and state outcome (N), and each requires
+        \(\alpha_t(j)\) are done for each point in time (T) and state (N), and each requires
         use of the all result from the previous point in time (N).
 
         <h2>Backward Algorithm</h2>
@@ -263,7 +263,7 @@
         To compute this in the opposite direction, we introduce
         <strong>backward probability</strong>, denoted by \(\beta_t(i)\). It is the probability
         of seeing observation sequence \(y_{t+1},y_{t+2},...,y_T\) in the future, given the state
-        at time \(t\) is state outcome \(i\).
+        at time \(t\) is state \(i\).
 
         <div class="equation">
             \(\beta_t(i) = \mathrm{Pr}[Y(t+1)=y_{t+1},...,Y(T)=y_T|X(t)=i]\)
@@ -275,7 +275,7 @@
         from time \(t\), instead of observations of present and past time \(t\).
         
         Thus, by recurring all the way to time \(t=1\) and then summing the probabilities for all
-        state outcomes, we get the probability of the entire observation sequence occurring given
+        states, we get the probability of the entire observation sequence occurring given
         any state sequence.
 
         To initialise the algorithm,
@@ -299,10 +299,12 @@
         solution to the learning problem, the Baum-Welch Algorithm.
 
         Recall that our goal is determine the HMM from a given observation (outcome) sequence and
-        set of state outcomes.
+        set of states.
         
         We aim to do so by iteratively improve on initial estimates of the transition matrix \(A\)
         and the emission probabilities \(B\).
+
+        <h3>Transition Matrix Approximation</h3>
 
         First, let's examine the transition matrix \(A\).
 
@@ -367,17 +369,17 @@
         Breaking this down, we have
         <ul>
             <li>
-                \(\alpha_t(i)\), which is the probability of state outcome \(i\) occurring at time
+                \(\alpha_t(i)\), which is the probability of state \(i\) occurring at time
                 \(t\) and the observation subsequence \(y_1,y_2,...,y_t\) having occurred.
             </li>
             <li>Our estimate of \(a_{ij}\) to represent the transition probability.</li>
             <li>
-                Our estimate of \(b_{j}(y_{t+1})\) to represent the probability of state outcome
+                Our estimate of \(b_{j}(y_{t+1})\) to represent the probability of state
                 \(j\) (which is \(X(t+1)\)) resulting in an observation outcome of \(y_{t+1}\).
             </li>
             <li>
                 \(\beta_{t+1}(j)\), which is the probability that future observation subsequence
-                \((y_{t+2},...,y_T)\) will occur, given state outcome \(j\).
+                \((y_{t+2},...,y_T)\) will occur, given state \(j\).
             </li>
         </ul>
 
@@ -394,9 +396,23 @@
         simultaneously with the numerator.
 
         Thus, to calculate \(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]\) as expressed in terms of time,
+        consider the expression
 
         <div class="equation">\(\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T] = \sum_{k=1}^N \alpha_t(k) \beta_t(k)\)</div>
         
+        \(\alpha_t(i)\) is the probability that state \(i\) will occur at time \(t\), and the
+        observation subsequence up to \(y_t\) will occur.
+
+        \(\beta_t(i)\) is the probability that future observation subsequence \(y_{t+1}\) to
+        \(y_T\) will occur, given state \(i\) occurs at time \(t\).
+        
+        Their product thus expresses the <span id="pr_Xt_i_Y"><em>probability that the full
+        observation sequence will occur, as well as state \(i\) at time \(t\).</em></span>
+        
+
+        By taking the summation over all possible states, we thus have an expression for the
+        observation sequence occurring for any state.
+
         <!-- You may see the denominator of \(\xi_t(i,j)\) written as
         \(\sum_{k=1}^N \sum_{w=1}^N \alpha_t(k) a_{kw} b_{w}(y_{t+1}) \beta_{t+1}(w)\)
         in some literature. However, this expression does simplify to
@@ -416,16 +432,51 @@
         Next, we need to determine an expression for
         \(\mathbb{E}(\text{\# of transitions from } i|Y(1)=y_1,...,Y(T)=y_T)\).
 
-        This could be reinterpreted as the expected number of times state outcome \(i\) occurs for
+        This could be reinterpreted as the expected number of times state \(i\) occurs for
         all of points of time, given the observation sequence. Any time state \(i\) occurs, it must
         be transitioned out of, and vice versa (any time we transition out from \(i\), it must have
         occurred).
 
-        Therefore, let \(\gamma_t(\i\)\) be the probability of state outcome \(i\) occurring at
+        Therefore, let \(\gamma_t(i)\) be the probability of state \(i\) occurring at
         time \(t\), given the observation sequence. Like \(\xi_t(i,j)\), this will later undergo a
         summation over all points of time to yield the expected value.
 
-        Similar to \(\xi_t(i,j)\), 
+        Similar to \(\xi_t(i,j)\), we can use the law of conditional probability to express
+        \(\gamma_t(i)\) as
+
+        <div class="equation">
+            \(
+                \gamma_t(i) = \mathrm{Pr}[X(t)=i|Y(1)=y_1,...,Y(T)=y_T] =
+                \dfrac
+                    {\mathrm{Pr}[X(t)=i,Y(1)=y_1,...,Y(T)=y_T]}
+                    {\mathrm{Pr}[Y(1)=y_1,...,Y(T)=y_T]}
+            \)
+        </div>
+
+        We know the denominator from \(\xi_t(i,j)\), while the numerator in <a href="#pr_Xt_i_Y">
+        mentioned in discussions over determining the denominator</a>.
+
+        <div class="equation">
+            \(
+                \gamma_t(i) =
+                \dfrac
+                    {\alpha_t(i) \beta_t(i)}
+                    {\sum_{k=1}^N \alpha_t(k) \beta_t(k)}
+            \)
+        </div>
+
+        Thus, to approximate the transition matrix, we have
+
+        <div class="equation">
+            \(
+                \hat{a}_{ij} =
+                \dfrac
+                    {\sum_{t=1}^{T-1} \xi_t(i,j)}
+                    {\sum_{t=1}^{T-1} \gamma_t(i)}
+            \)
+        </div>
+
+        
 
         <h1>References</h1>
         <ol>
